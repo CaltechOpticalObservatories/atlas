@@ -5,26 +5,48 @@ import os
 # Third-Party Library Imports
 import yaml
 
+from atlas import plugins
 from .schema import from_dict, ConfigError
 
 PROFILE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles")
 
 
+def profile_paths():
+    """
+    name -> every YAML file offering that profile, bundled ones first.
+
+    Plugins add profile directories beside the bundled one (see atlas.plugins).
+    A name offered twice is kept twice here, so that asking for it can say
+    where both copies are rather than quietly picking one.
+    """
+    directories = [("atlas", PROFILE_DIR)] + plugins.profile_dirs()
+    found = {}
+    for _, directory in directories:
+        if not os.path.isdir(directory):
+            continue
+        for file_name in sorted(os.listdir(directory)):
+            if file_name.endswith(".yaml"):
+                name = os.path.splitext(file_name)[0]
+                found.setdefault(name, []).append(os.path.join(directory, file_name))
+    return found
+
+
 def available_profiles():
-    """Names of the profiles bundled with atlas."""
-    if not os.path.isdir(PROFILE_DIR):
-        return []
-    return sorted(os.path.splitext(name)[0]
-                  for name in os.listdir(PROFILE_DIR) if name.endswith(".yaml"))
+    """Names of the profiles atlas can find, bundled or from plugins."""
+    return sorted(profile_paths())
 
 
 def profile_path(name):
     """Resolves a profile name to its YAML file."""
-    path = os.path.join(PROFILE_DIR, f"{name}.yaml")
-    if not os.path.isfile(path):
+    paths = profile_paths().get(name)
+    if not paths:
         raise ConfigError(
             f"unknown profile {name!r}; available: {', '.join(available_profiles()) or 'none'}")
-    return path
+    if len(paths) > 1:
+        raise ConfigError(
+            f"profile {name!r} is offered more than once, so which to use is "
+            f"ambiguous: {', '.join(paths)}. Pass the one you mean with --config.")
+    return paths[0]
 
 
 def read_yaml(path):
@@ -65,11 +87,12 @@ def load_config(config_path=None, profile=None, overrides=None):
     Resolves the configuration for a session.
 
     Precedence, lowest first: schema defaults, the named profile, the config
-    file, then command-line overrides.
+    file, then command-line overrides. Tools from installed plugins are
+    accepted alongside the built-in ones.
 
     Args:
         config_path (str): Path to a YAML configuration file, or None.
-        profile (str): Name of a bundled profile, or None.
+        profile (str): Name of a bundled or plugin profile, or None.
         overrides (dict): Nested dict of command-line overrides, or None.
 
     Returns:
@@ -86,4 +109,4 @@ def load_config(config_path=None, profile=None, overrides=None):
     if overrides:
         data = deep_merge(data, overrides)
 
-    return from_dict(data)
+    return from_dict(data, plugins.tool_configs(), plugins.tool_problems())
