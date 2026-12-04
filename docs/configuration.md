@@ -183,6 +183,10 @@ See [](live.md#shared-memory).
 `src/atlas/config/profiles/`, which is a good place to look when writing your
 own: copy the closest one and pass it with `--config`.
 
+Installed [plugins](plugins) can add profiles of their own, which then work
+with `--profile` and appear in `--list-profiles` like the bundled ones. A name
+offered twice is refused rather than one copy silently winning.
+
 ## Worked example
 
 An observing configuration that watches a camera live, keeps statistics
