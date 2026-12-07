@@ -68,6 +68,7 @@ in [`docs/`](docs/):
 - [Live streams](docs/live.md): shared memory and ZMQ
 - [Detector tools](docs/detector.md): tap subtraction
 - [Command line](docs/cli.md) and [Configuration](docs/configuration.md) reference
+- [Plugins](docs/plugins.md): adding instrument-specific tools and profiles from another package
 - [Development](docs/development.md)
 
 Build it with [tox](https://tox.wiki/):

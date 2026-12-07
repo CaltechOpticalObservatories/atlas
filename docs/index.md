@@ -96,5 +96,6 @@ configuration
 :hidden:
 :caption: Development
 
+plugins
 development
 ```

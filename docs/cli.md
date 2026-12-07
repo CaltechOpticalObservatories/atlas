@@ -19,7 +19,8 @@ Run `atlas --help` for the same list from the program itself.
 : A YAML configuration file. See [](configuration).
 
 `-p NAME`, `--profile NAME`
-: One of the bundled profiles: `minimal`, `viewer`, `detector`.
+: One of the bundled profiles (`minimal`, `viewer`, `detector`, `hispec_fei`),
+  or one added by an installed [plugin](plugins).
 
 `-m MODE`, `--mode MODE`
 : Display mode, `single` or `tile`, overriding the configuration.
@@ -33,13 +34,15 @@ Run `atlas --help` for the same list from the program itself.
 
 `--enable TOOL`
 : Turn a tool on. Repeatable. Valid names are `header`, `histogram`,
-  `save_button`, `shm`, `statistics`, `tap_subtraction`, `zmq`.
+  `save_button`, `shm`, `statistics`, `tap_subtraction`, `zmq`, plus any
+  tools installed [plugins](plugins) add; `atlas --help` lists them all.
 
 `--disable TOOL`
 : Turn a tool off. Repeatable.
 
 `--list-profiles`
-: Print the bundled profile names and exit, without opening a window.
+: Print the bundled and plugin profile names and exit, without opening a
+  window.
 
 `-h`, `--help`
 : Print usage and exit.

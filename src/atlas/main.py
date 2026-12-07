@@ -5,6 +5,7 @@ import sys
 # Third-Party Library Imports
 from PyQt5.QtWidgets import QApplication
 
+from atlas import plugins
 from atlas.config.loader import load_config, available_profiles
 from atlas.config.schema import ConfigError, DISPLAY_MODES
 from atlas.features import registered_names
@@ -24,7 +25,7 @@ def parse_args(argv):
     parser.add_argument("-c", "--config", metavar="FILE",
                         help="YAML configuration file")
     parser.add_argument("-p", "--profile", metavar="NAME",
-                        help=f"bundled profile ({', '.join(available_profiles())})")
+                        help=f"bundled or plugin profile ({', '.join(available_profiles())})")
     parser.add_argument("-m", "--mode", choices=DISPLAY_MODES,
                         help="display mode, overriding the configuration")
     parser.add_argument("--tile-columns", type=int, metavar="N",
@@ -36,7 +37,7 @@ def parse_args(argv):
     parser.add_argument("--disable", action="append", default=[], metavar="TOOL",
                         help="turn a tool off")
     parser.add_argument("--list-profiles", action="store_true",
-                        help="list the bundled profiles and exit")
+                        help="list the bundled and plugin profiles and exit")
 
     return parser.parse_args(argv)
 
@@ -65,9 +66,35 @@ def overrides_from_args(args):
     return overrides
 
 
+def create_window(config, files=None):
+    """
+    Builds and shows the main window for a resolved configuration.
+
+    A QApplication must already exist. This is everything main() does between
+    resolving the configuration and running the event loop, so that a script
+    or another package can open atlas on a configuration it built itself.
+
+    Returns:
+        tuple: (window, view_model).
+    """
+    view_model = FrameViewModel(config)
+    window = AtlasWindow(view_model, config)
+    window.show()
+
+    if files:
+        view_model.load_files(files)
+
+    return window, view_model
+
+
 def main(argv=None):
     """Runs atlas."""
     args = parse_args(sys.argv[1:] if argv is None else argv)
+
+    # A broken plugin is left out rather than stopping atlas, but never
+    # silently: whoever installed it should hear why it is missing.
+    for problem in plugins.problems():
+        print(f"atlas: warning: plugin {problem}", file=sys.stderr)
 
     if args.list_profiles:
         for name in available_profiles():
@@ -83,13 +110,8 @@ def main(argv=None):
         return 2
 
     app = QApplication(sys.argv[:1])
-
-    view_model = FrameViewModel(config)
-    window = AtlasWindow(view_model, config)
-    window.show()
-
-    if args.files:
-        view_model.load_files(args.files)
+    # Held until the event loop ends: a window nothing refers to is collected.
+    window, _ = create_window(config, args.files)  # pylint: disable=unused-variable
 
     return app.exec_()
 
