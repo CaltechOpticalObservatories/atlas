@@ -30,8 +30,7 @@ from dataclasses import dataclass
 
 from PyQt5.QtWidgets import QAction
 
-from atlas.config.schema import ConfigError
-from atlas.features import Tool
+from atlas.api import ConfigError, Tool
 
 
 @dataclass
@@ -256,7 +255,7 @@ def test_list_profiles_includes_plugin_profiles(capsys):
     ("plugins", "tools:GuidingTool", "clashes with a built-in name"),
     ("bad-name", "tools:GuidingTool", "is not a valid tool name"),
     ("missing", "no_such_module:Tool", "could not be imported"),
-    ("plain", "tools:NotATool", "is not a subclass of atlas.features.Tool"),
+    ("plain", "tools:NotATool", "is not a subclass of atlas.api.Tool"),
     ("unswitchable", "tools:NoEnabledTool", "no `enabled` field"),
 ])
 def test_broken_plugin_tool_is_left_out(plugin, name, value, problem):

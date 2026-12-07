@@ -3,8 +3,8 @@ from datetime import datetime, timezone
 import os
 
 # Third-Party Library Imports
-from PyQt5.QtWidgets import (QMainWindow, QAction, QActionGroup, QFileDialog,
-                             QDesktopWidget, QLabel)
+from PyQt5.QtWidgets import (QMainWindow, QAction, QActionGroup, QDockWidget,
+                             QFileDialog, QDesktopWidget, QLabel, QToolBar)
 from PyQt5.QtCore import Qt
 
 from atlas.features import build_tools
@@ -18,7 +18,12 @@ SCALE_TITLES = {
     "linear": ("Linear", "Ctrl+3"),
     "log": ("Log", "Ctrl+4"),
 }
-
+DOCK_AREAS = {
+    "left": Qt.LeftDockWidgetArea,
+    "right": Qt.RightDockWidgetArea,
+    "top": Qt.TopDockWidgetArea,
+    "bottom": Qt.BottomDockWidgetArea,
+}
 
 
 class AtlasWindow(QMainWindow):
@@ -210,6 +215,38 @@ class AtlasWindow(QMainWindow):
         action.triggered.connect(slot)
         menu.addAction(action)
         return action
+
+    # What a tool adds through atlas.tool.Tool. These are the window's side of
+    # the plugin API, so their behaviour is promised to plugins: change them
+    # only along with atlas.api.API_VERSION.
+
+    def add_tool_action(self, menu_name, title, slot, shortcut=None):
+        """Adds a tool's entry to the named menu. See Tool.add_action."""
+        menus = {"file": self.file_menu, "frame": self.frame_menu,
+                 "view": self.view_menu, "tools": self.tools_menu}
+        action = self.add_action(menus[menu_name], title, slot, shortcut)
+        if menu_name == "tools":
+            # Hidden when empty, and a tool may add to it after start up.
+            self.tools_menu.menuAction().setVisible(True)
+        return action
+
+    def add_tool_dock(self, title, widget, area):
+        """Adds a tool's panel and its View menu toggle. See Tool.add_dock."""
+        dock = QDockWidget(title, self)
+        # Named, so Qt can tell the panels apart when saving their layout.
+        dock.setObjectName(f"{title} dock")
+        dock.setWidget(widget)
+        self.addDockWidget(DOCK_AREAS[area], dock)
+        self.view_menu.addSeparator()
+        self.view_menu.addAction(dock.toggleViewAction())
+        return dock
+
+    def add_tool_toolbar(self, title):
+        """Adds an empty toolbar for a tool. See Tool.add_toolbar."""
+        toolbar = QToolBar(title, self)
+        toolbar.setObjectName(f"{title} toolbar")
+        self.addToolBar(toolbar)
+        return toolbar
 
     def open_images(self):
         """Opens one or more FITS files, each into its own frame."""

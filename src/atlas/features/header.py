@@ -1,5 +1,5 @@
 # Third-Party Library Imports
-from PyQt5.QtWidgets import QDockWidget, QTextEdit
+from PyQt5.QtWidgets import QTextEdit
 from PyQt5.QtCore import Qt
 
 from .registry import Tool, register
@@ -20,22 +20,16 @@ class HeaderTool(Tool):
         self.text.setLineWrapMode(QTextEdit.NoWrap)
         self.text.setFontFamily("Menlo")
 
-        self.dock = QDockWidget("Header", self.window)
-        self.dock.setWidget(self.text)
+        self.dock = self.add_dock("Header", self.text)
         self.dock.setAllowedAreas(Qt.LeftDockWidgetArea | Qt.RightDockWidgetArea)
-        self.window.addDockWidget(Qt.RightDockWidgetArea, self.dock)
 
-        # QDockWidget supplies a ready-made show/hide action for the View menu.
-        self.window.view_menu.addSeparator()
-        self.window.view_menu.addAction(self.dock.toggleViewAction())
-
-        self.view_model.current_changed.connect(self.refresh)
-        self.view_model.frames_changed.connect(self.refresh)
+        self.viewer.current_changed.connect(self.refresh)
+        self.viewer.frames_changed.connect(self.refresh)
         self.refresh()
 
     def refresh(self, *_):
         """Shows the current frame's header."""
-        frame = self.view_model.current_frame
+        frame = self.viewer.current_frame
         if frame is None or frame.header is None:
             self.text.setPlainText("No frame selected.")
             return
