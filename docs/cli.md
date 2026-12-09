@@ -19,8 +19,8 @@ Run `atlas --help` for the same list from the program itself.
 : A YAML configuration file. See [](configuration).
 
 `-p NAME`, `--profile NAME`
-: One of the bundled profiles (`minimal`, `viewer`, `detector`, `hispec_fei`),
-  or one added by an installed [plugin](plugins).
+: One of the bundled profiles (`minimal`, `viewer`, `detector`), or one
+  added by an installed [plugin](plugins).
 
 `-m MODE`, `--mode MODE`
 : Display mode, `single` or `tile`, overriding the configuration.
