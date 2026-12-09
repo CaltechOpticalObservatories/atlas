@@ -12,7 +12,7 @@ both are installed in the same environment:
     hispec = "hispec.viewer.profiles"
 
 An `atlas.tools` entry point's name is the key that switches the tool on under
-`tools:` in a configuration, and its value is a subclass of atlas.features.Tool.
+`tools:` in a configuration, and its value is a subclass of atlas.api.Tool.
 An `atlas.profiles` entry point names a package whose *.yaml files become
 profiles beside the bundled ones; the entry point's own name is only a label.
 
@@ -27,8 +27,8 @@ from importlib.metadata import entry_points
 import keyword
 import os
 
+from atlas.api import API_VERSION, Tool, api_compatible
 from atlas.config.schema import RESERVED_TOOL_NAMES
-from atlas.tool import Tool
 
 TOOL_GROUP = "atlas.tools"
 PROFILE_GROUP = "atlas.profiles"
@@ -122,7 +122,11 @@ def check_tool_class(tool_class):
     rather than as an AttributeError once the window is half built.
     """
     if not isinstance(tool_class, type) or not issubclass(tool_class, Tool):
-        return f"is not a subclass of atlas.features.Tool: {tool_class!r}"
+        return f"is not a subclass of atlas.api.Tool: {tool_class!r}"
+
+    problem = check_requires_api(tool_class.requires_api)
+    if problem:
+        return problem
 
     config_class = getattr(tool_class, "config_class", None)
     if config_class is None:
@@ -131,6 +135,20 @@ def check_tool_class(tool_class):
         return f"has a config_class that is not a dataclass: {config_class!r}"
     if "enabled" not in {f.name for f in fields(config_class)}:
         return "has a config_class with no `enabled` field to switch it on"
+    return None
+
+
+def check_requires_api(required):
+    """Why a tool's requires_api rules it out on this atlas, or None if not."""
+    if required is None:
+        return None
+    if (not isinstance(required, tuple) or len(required) != 2
+            or not all(isinstance(part, int) and not isinstance(part, bool)
+                       for part in required)):
+        return f"has a requires_api that is not (major, minor): {required!r}"
+    if not api_compatible(required):
+        return (f"needs atlas plugin API {required[0]}.{required[1]}, but this "
+                f"atlas provides {API_VERSION[0]}.{API_VERSION[1]}")
     return None
 
 

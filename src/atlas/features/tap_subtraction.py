@@ -1,8 +1,6 @@
 # Third-Party Library Imports
-from PyQt5.QtWidgets import QAction
 import numpy as np
 
-from atlas.model.frame import Frame
 from .registry import Tool, register
 
 
@@ -72,42 +70,32 @@ class TapSubtractionTool(Tool):
     """
 
     def build(self):
-        action = QAction("Subtract Signal/Reset Taps", self.window)
+        action = self.add_action("Subtract Signal/Reset Taps", self.subtract)
         action.setToolTip("Subtract the current frame's reset taps from the "
                           "previous frame's signal taps")
-        action.triggered.connect(self.subtract)
-        self.window.tools_menu.addAction(action)
 
     def subtract(self):
         """Runs the subtraction on the current frame and the one before it."""
-        frames = self.view_model.frames
+        frames = self.viewer.frames
         if len(frames) < 2:
-            self.window.show_message(
+            self.show_message(
                 "Tap subtraction needs two frames; open a second image first.")
             return
 
         # Operate on the current frame and its predecessor, so the user picks
         # the pair with Frame -> Next/Previous.
-        index = max(self.view_model.current_index, 1)
+        index = max(frames.index(self.viewer.current_frame), 1)
         signal_frame, reset_frame = frames[index - 1], frames[index]
 
         try:
             result = subtract_taps(
-                self.view_model.select_display_plane(signal_frame.data),
-                self.view_model.select_display_plane(reset_frame.data),
+                self.viewer.image(signal_frame), self.viewer.image(reset_frame),
                 self.settings.tap_width, self.settings.num_taps)
         except ValueError as error:
-            self.window.show_message(f"Tap subtraction failed: {error}")
+            self.show_message(f"Tap subtraction failed: {error}")
             return
 
         # The result is just another frame; it needs no special pane.
-        frame = Frame(result, reset_frame.header,
-                      f"{signal_frame.label} - {reset_frame.label}")
-        frame.pixmap = self.view_model.render(result)
-        self.view_model.frames.append(frame)
-        self.view_model.current_index = len(self.view_model.frames) - 1
-        self.view_model.frames_changed.emit()
-        self.view_model.current_changed.emit(self.view_model.current_index)
-
-        self.window.show_message(
-            f"Tap subtraction: range {result.min()} to {result.max()}")
+        self.viewer.add_frame(result, reset_frame.header,
+                              f"{signal_frame.label} - {reset_frame.label}")
+        self.show_message(f"Tap subtraction: range {result.min()} to {result.max()}")

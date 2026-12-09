@@ -57,6 +57,23 @@ class FrameViewModel(QObject):
             self.message.emit(f"{os.path.basename(file_name)} contains no image data.")
             return None
 
+        return self.add_frame(data, header, file_name)
+
+    def add_frame(self, data, header=None, file_name=""):
+        """
+        Adds an image as a new frame and makes it current.
+
+        Args:
+            data (numpy.ndarray): The image.
+            header: An astropy Header, a mapping of keywords, or None.
+            file_name (str): Where it came from, which also labels it; a frame
+                with none is labelled by its number.
+
+        Returns:
+            Frame: the frame that was created, or None if it cannot be shown.
+        """
+        if not isinstance(header, fits.Header):
+            header = fits.Header(header or {})
         frame = self.new_frame(data, header, file_name)
         frame.pixmap = self.render(data, frame.scale)
         if frame.pixmap is None:
@@ -113,7 +130,7 @@ class FrameViewModel(QObject):
         if pixmap is None:
             return
 
-        header = fits.Header(keywords)  # header.py expects frame.header.cards
+        header = fits.Header(keywords or {})  # header.py expects frame.header.cards
 
         if self._live_frame is None:
             self._live_frame = self.new_frame(data, header)

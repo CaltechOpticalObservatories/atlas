@@ -1,6 +1,3 @@
-# Third-Party Library Imports
-from PyQt5.QtWidgets import QAction
-
 from atlas.view.histogram import Histogram
 from .registry import Tool, register
 
@@ -14,21 +11,19 @@ class HistogramTool(Tool):
         self.dialog = None
 
     def build(self):
-        action = QAction("Histogram…", self.window)
-        action.triggered.connect(self.show_histogram)
-        self.window.tools_menu.addAction(action)
+        self.add_action("Histogram…", self.show_histogram)
 
     def show_histogram(self):
         """Shows histograms of the visible frames' raw data."""
-        frames = self.view_model.visible_frames()
+        frames = self.viewer.visible_frames()
         entries = []
         for frame in frames:
-            plane = self.view_model.select_display_plane(frame.data)
+            plane = self.viewer.image(frame)
             if plane is not None:
                 entries.append((frame.label, plane))
 
         if not entries:
-            self.window.show_message("No image loaded to histogram.")
+            self.show_message("No image loaded to histogram.")
             return
 
         # Held on the tool: a local would be garbage-collected immediately and
