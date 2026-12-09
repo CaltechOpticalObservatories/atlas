@@ -214,11 +214,6 @@ def test_save_button_is_the_menu_command(make_window, save_root):
     assert atlas_window.save_action.isEnabled()
 
 
-def test_fei_profile_shows_the_save_button():
-    """The FEI station saves live frames often enough to want it on screen."""
-    assert load_config(profile="hispec_fei").tools.save_button
-
-
 def test_save_directory_defaults_to_tmp_data():
     """Anyone can write there, so saving works before anything is configured."""
     assert AtlasConfig().save.directory == "/tmp/data"
@@ -226,7 +221,7 @@ def test_save_directory_defaults_to_tmp_data():
 
 def test_save_directory_comes_from_the_command_line():
     """--save-dir overrides whatever the profile or config file says."""
-    args = parse_args(["--profile", "hispec_fei", "--save-dir", "/data/fei"])
+    args = parse_args(["--profile", "viewer", "--save-dir", "/data/fei"])
     config = load_config(profile=args.profile, overrides=overrides_from_args(args))
     assert config.save.directory == "/data/fei"
 

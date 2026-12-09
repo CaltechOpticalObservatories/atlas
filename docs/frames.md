@@ -36,9 +36,9 @@ raw data, in its original type, and its header. What you see on screen plays
 no part, so the scale and zoom are not baked in and the counts come back
 exactly as they went out.
 
-Profiles that switch on [`save_button`](configuration.md#toolssave_button),
-such as `hispec_fei`, also show the command as a **Save Frame** button on a
-toolbar above the image.
+Configurations that switch on
+[`save_button`](configuration.md#toolssave_button) also show the command as a
+**Save Frame** button on a toolbar above the image.
 
 This is chiefly for frames from a [live stream](live.md), which have no file of
 their own. The file holds the image on screen at the moment you saved. Its
@@ -70,7 +70,7 @@ save:
 ```
 
 ```sh
-atlas --profile hispec_fei --save-dir /data/fei
+atlas --profile viewer --save-dir /data/fei
 ```
 
 A directory picked from the menu lasts until atlas quits; the next launch goes

@@ -177,7 +177,6 @@ See [](live.md#shared-memory).
 | `minimal` | Image display only: no panels, no tools |
 | `viewer` | General FITS viewing: headers and histograms |
 | `detector` | COO detector work: tiled frames, tap subtraction, ZMQ, statistics |
-| `hispec_fei` | HISPEC FEI tracking camera: live shared memory from `/dev/shm`, statistics, a Save Frame button |
 
 `atlas --list-profiles` prints them. The YAML lives in
 `src/atlas/config/profiles/`, which is a good place to look when writing your
@@ -186,6 +185,10 @@ own: copy the closest one and pass it with `--config`.
 Installed [plugins](plugins) can add profiles of their own, which then work
 with `--profile` and appear in `--list-profiles` like the bundled ones. A name
 offered twice is refused rather than one copy silently winning.
+
+Profiles for one instrument ship with that instrument's package rather than
+with atlas. HISPEC's `hispec_fei`, for the FEI tracking camera, comes with
+hispec's `atlas` extra.
 
 ## Worked example
 
